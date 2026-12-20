@@ -1,7 +1,7 @@
 import { ChangeEvent, useState } from 'react';
 import { Activity, CheckCircle2, Cpu, LoaderCircle, ScanLine, Sparkles, Upload } from 'lucide-react';
 
-type UploadResult = { format: string; width: number; height: number; analysis: { is_circuit_diagram: boolean; summary: string; explanation: string; components: { name: string; value?: string; confidence: number; evidence: string }[]; concerns: { title: string; explanation: string; confidence: number; evidence: string }[]; limitations: string[] } };
+type UploadResult = { filename: string; format: string; width: number; height: number; analysis: { is_circuit_diagram: boolean; summary: string; explanation: string; components: { name: string; value?: string; confidence: number; evidence: string }[]; concerns: { title: string; explanation: string; confidence: number; evidence: string }[]; limitations: string[] } };
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 export default function App() {
@@ -43,7 +43,7 @@ export default function App() {
         <div className="upload-card">
           {preview ? <img className="preview" src={preview} alt="Selected circuit diagram" /> : <div className="upload-icon"><ScanLine size={25} /></div>}
           <h2>{result ? 'Diagram received' : 'Start with a circuit diagram'}</h2>
-          <p>{result ? `${result.format} · ${result.width} × ${result.height} px` : 'Choose a clear image of your circuit to get started.'}</p>
+          <p>{result ? `${result.filename} · ${result.format} · ${result.width} × ${result.height} px` : 'Choose a clear image of your circuit to get started.'}</p>
           <label className="upload-button">{busy ? <LoaderCircle className="spin" size={17} /> : result ? <CheckCircle2 size={17} /> : <Upload size={17} />}{busy ? 'Uploading…' : result ? 'Choose another image' : 'Choose an image'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile} disabled={busy} /></label>
           {error && <p className="error" role="alert">{error}</p>}
           {result && <p className="success">{result.analysis.is_circuit_diagram ? 'Analysis complete.' : 'Image reviewed.'}</p>}

@@ -2,12 +2,13 @@ from io import BytesIO
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from google import genai
 from google.genai import types
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_IMAGE_PIXELS = 25_000_000
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 class Settings(BaseSettings):
@@ -23,14 +24,14 @@ settings = Settings()
 class Component(BaseModel):
     name: str
     value: str | None = None
-    confidence: float
+    confidence: float = Field(ge=0, le=1)
     evidence: str
 
 
 class Concern(BaseModel):
     title: str
     explanation: str
-    confidence: float
+    confidence: float = Field(ge=0, le=1)
     evidence: str
 
 
@@ -74,6 +75,8 @@ async def analyze(file: UploadFile = File(...)) -> dict[str, object]:
             if image.format not in ALLOWED_FORMATS:
                 raise HTTPException(status_code=415, detail="Use a PNG, JPEG, or WebP image.")
             width, height = image.size
+            if width * height > MAX_IMAGE_PIXELS:
+                raise HTTPException(status_code=413, detail="Image dimensions must be 25 megapixels or smaller.")
             image_format = image.format
             image.verify()
     except UnidentifiedImageError as exc:

@@ -1,11 +1,39 @@
 from io import BytesIO
+import os
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel
+from google import genai
+from google.genai import types
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+
+class Component(BaseModel):
+    name: str
+    value: str | None = None
+    confidence: float
+    evidence: str
+
+
+class Concern(BaseModel):
+    title: str
+    explanation: str
+    confidence: float
+    evidence: str
+
+
+class CircuitAnalysis(BaseModel):
+    is_circuit_diagram: bool
+    summary: str
+    components: list[Component]
+    explanation: str
+    concerns: list[Concern]
+    limitations: list[str]
 
 app = FastAPI(
     title="CircuitIQ API",
@@ -45,7 +73,27 @@ async def analyze(file: UploadFile = File(...)) -> dict[str, object]:
         raise HTTPException(status_code=415, detail="The uploaded file is not a supported image.") from exc
     except OSError as exc:
         raise HTTPException(status_code=415, detail="The image file could not be read.") from exc
-    return {"status": "uploaded", "filename": file.filename or "circuit-image", "format": image_format,
-            "width": width, "height": height,
-            "message": "Image received. AI circuit analysis is coming next."}
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=503, detail="Gemini is not configured. Set GEMINI_API_KEY on the server.")
+    try:
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model=MODEL,
+            contents=[
+                types.Part.from_bytes(data=contents, mime_type=f"image/{image_format.lower()}"),
+                "Analyze this circuit diagram. Only state what is visible or strongly supported. "
+                "Do not invent unreadable component values or connections. Treat concerns as possible "
+                "review points, not definitive safety judgments. Include brief visual evidence and "
+                "confidence from 0 to 1 for each component and concern. If this is not a circuit, say so.",
+            ],
+            config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=CircuitAnalysis),
+        )
+        analysis = response.parsed
+        if analysis is None:
+            raise ValueError("Gemini returned no structured analysis")
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Circuit analysis failed. Please try again.") from exc
+    return {"filename": file.filename or "circuit-image", "format": image_format,
+            "width": width, "height": height, "analysis": analysis.model_dump()}
 

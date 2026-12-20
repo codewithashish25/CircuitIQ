@@ -30,4 +30,14 @@ h2 { margin: 0; font: 500 19px 'Space Grotesk', sans-serif; }
 .upload-card p { color: #9eabc0; font-size: 13px; }
 .supported { margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 8px; color: #8999b1; font-size: 11px; }
 .footnote { margin: 20px 0 60px; color: #75839a; font-size: 11px; }
+.results { margin: 28px auto 60px; padding: 26px; text-align: left; border: 1px solid rgba(159,184,225,.18); border-radius: 14px; background: rgba(16,27,44,.86); }
+.results h2 { font-size: 20px; }
+.results h3 { margin: 24px 0 10px; color: #76dfc3; font: 600 13px 'Space Grotesk', sans-serif; }
+.results p { color: #a9b5c8; font-size: 13px; line-height: 1.65; }
+.results ul { list-style: none; padding: 0; margin: 0; }
+.results li { position: relative; padding: 12px 0; border-bottom: 1px solid rgba(159,184,225,.1); }
+.results li strong { font-size: 13px; }
+.results li span { float: right; color: #76dfc3; font-size: 11px; }
+.results li small { display: block; margin-top: 5px; color: #9eabc0; font-size: 12px; line-height: 1.5; }
+.results .muted { color: #8291a8; }
 @media (max-width: 560px) { .topbar { padding: 0 20px; } .hero { margin-top: 66px; } .supported { flex-wrap: wrap; line-height: 1.6; } }

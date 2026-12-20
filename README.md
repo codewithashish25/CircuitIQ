@@ -41,3 +41,25 @@ Each project change should be committed and pushed to this repository. Keep secr
 - Tests: pytest for API behavior; frontend checks added with the UI foundation
 
 Exact framework and model package versions will be selected when implementation starts.
+
+## Run locally
+
+Start the API from the repository root:
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+In another terminal, start the frontend:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+The API health endpoint is available at `http://localhost:8000/api/health`; FastAPI docs are at `http://localhost:8000/docs`.

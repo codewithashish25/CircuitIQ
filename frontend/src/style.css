@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root { font-family: 'DM Sans', sans-serif; color: #eef2fb; background: #0b1220; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 50% 34%, #15233b 0, #0b1220 56%); }
+.shell { min-height: 100vh; }
+.topbar { height: 76px; padding: 0 7.2%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(157,180,221,.09); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #f5f7fb; text-decoration: none; font: 600 19px 'Space Grotesk', sans-serif; letter-spacing: -.7px; }
+.brand-mark { width: 34px; height: 34px; display: grid; place-items: center; color: #071019; background: #70e0c2; border-radius: 10px; }
+.brand-accent { color: #70e0c2; }
+.status { color: #a8b4c8; display: flex; align-items: center; gap: 9px; font-size: 12px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #70e0c2; box-shadow: 0 0 12px #70e0c288; }
+.hero { width: min(680px, calc(100% - 40px)); margin: 92px auto 0; text-align: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #76dfc3; font-size: 12px; font-weight: 600; letter-spacing: .3px; }
+h1 { margin: 19px 0 14px; color: #f4f6fc; font: 600 clamp(42px, 7vw, 66px)/1.06 'Space Grotesk', sans-serif; letter-spacing: -3px; }
+h1 span { color: #76dfc3; }
+.intro { max-width: 510px; margin: 0 auto; color: #a9b5c8; font-size: 15px; line-height: 1.75; }
+.upload-card { margin: 42px auto 0; padding: 34px 24px 29px; border: 1px solid rgba(159,184,225,.18); border-radius: 16px; background: linear-gradient(145deg, rgba(25,39,62,.82), rgba(16,27,44,.8)); box-shadow: 0 20px 80px #0003; }
+.upload-icon { width: 52px; height: 52px; margin: 0 auto 17px; display: grid; place-items: center; color: #75dfc2; border-radius: 14px; background: #70e0c212; }
+h2 { margin: 0; font: 500 19px 'Space Grotesk', sans-serif; }
+.upload-card p { color: #9eabc0; font-size: 13px; }
+.supported { margin-top: 24px; display: flex; justify-content: center; align-items: center; gap: 8px; color: #8999b1; font-size: 11px; }
+.footnote { margin: 20px 0 60px; color: #75839a; font-size: 11px; }
+@media (max-width: 560px) { .topbar { padding: 0 20px; } .hero { margin-top: 66px; } .supported { flex-wrap: wrap; line-height: 1.6; } }

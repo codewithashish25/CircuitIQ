@@ -1,16 +1,23 @@
 from io import BytesIO
-import os
-
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from google import genai
 from google.genai import types
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+class Settings(BaseSettings):
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+
+settings = Settings()
 
 
 class Component(BaseModel):
@@ -73,13 +80,12 @@ async def analyze(file: UploadFile = File(...)) -> dict[str, object]:
         raise HTTPException(status_code=415, detail="The uploaded file is not a supported image.") from exc
     except OSError as exc:
         raise HTTPException(status_code=415, detail="The image file could not be read.") from exc
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
+    if not settings.gemini_api_key:
         raise HTTPException(status_code=503, detail="Gemini is not configured. Set GEMINI_API_KEY on the server.")
     try:
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(api_key=settings.gemini_api_key)
         response = client.models.generate_content(
-            model=MODEL,
+            model=settings.gemini_model,
             contents=[
                 types.Part.from_bytes(data=contents, mime_type=f"image/{image_format.lower()}"),
                 "Analyze this circuit diagram. Only state what is visible or strongly supported. "

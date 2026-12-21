@@ -35,10 +35,17 @@ class Concern(BaseModel):
     evidence: str
 
 
+class Connection(BaseModel):
+    description: str
+    confidence: float = Field(ge=0, le=1)
+    evidence: str
+
+
 class CircuitAnalysis(BaseModel):
     is_circuit_diagram: bool
     summary: str
     components: list[Component]
+    connections: list[Connection]
     explanation: str
     concerns: list[Concern]
     limitations: list[str]
@@ -92,7 +99,8 @@ async def analyze(file: UploadFile = File(...)) -> dict[str, object]:
             contents=[
                 types.Part.from_bytes(data=contents, mime_type=f"image/{image_format.lower()}"),
                 "Analyze this circuit diagram. Only state what is visible or strongly supported. "
-                "Do not invent unreadable component values or connections. Treat concerns as possible "
+                "Do not invent unreadable component values or connections. Describe visible wire "
+                "connections in plain language and cite their visual evidence. Treat concerns as possible "
                 "review points, not definitive safety judgments. Include brief visual evidence and "
                 "confidence from 0 to 1 for each component and concern. If this is not a circuit, say so.",
             ],

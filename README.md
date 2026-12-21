@@ -8,6 +8,7 @@ CircuitIQ is an AI-powered circuit diagram analyzer. Upload a circuit image to i
 - Restrict uploads to supported formats, 10 MB, and 25 megapixels.
 - Identify visible components and connections with Gemini Vision.
 - Return a structured component inventory and a plain-language explanation.
+- Describe visible circuit connections with confidence and image evidence.
 - Highlight possible issues with confidence and evidence, and make clear when image quality limits analysis.
 - Keep image handling and API credentials on the server; never expose the Gemini key in the browser.
 

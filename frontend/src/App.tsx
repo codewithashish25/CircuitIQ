@@ -1,7 +1,7 @@
 import { ChangeEvent, useState } from 'react';
 import { Activity, CheckCircle2, Cpu, LoaderCircle, ScanLine, Sparkles, Upload } from 'lucide-react';
 
-type UploadResult = { filename: string; format: string; width: number; height: number; analysis: { is_circuit_diagram: boolean; summary: string; explanation: string; components: { name: string; value?: string; confidence: number; evidence: string }[]; concerns: { title: string; explanation: string; confidence: number; evidence: string }[]; limitations: string[] } };
+type UploadResult = { filename: string; format: string; width: number; height: number; analysis: { is_circuit_diagram: boolean; summary: string; explanation: string; components: { name: string; value?: string; confidence: number; evidence: string }[]; connections: { description: string; confidence: number; evidence: string }[]; concerns: { title: string; explanation: string; confidence: number; evidence: string }[]; limitations: string[] } };
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 export default function App() {
@@ -54,6 +54,8 @@ export default function App() {
           <p>{result.analysis.explanation}</p>
           {result.analysis.is_circuit_diagram && <><h3>Components</h3>
           {result.analysis.components.length ? <ul>{result.analysis.components.map((item, index) => <li key={`${item.name}-${index}`}><strong>{item.name}{item.value ? ` · ${item.value}` : ''}</strong><span>{Math.round(item.confidence * 100)}% confidence</span><small>{item.evidence}</small></li>)}</ul> : <p>No components could be confidently identified.</p>}
+          <h3>Visible connections</h3>
+          {result.analysis.connections.length ? <ul>{result.analysis.connections.map((item, index) => <li key={`connection-${index}`}><strong>{item.description}</strong><span>{Math.round(item.confidence * 100)}% confidence</span><small>{item.evidence}</small></li>)}</ul> : <p>No connections could be confidently identified.</p>}
           <h3>Possible review points</h3>
           {result.analysis.concerns.length ? <ul>{result.analysis.concerns.map((item, index) => <li key={`${item.title}-${index}`}><strong>{item.title}</strong><span>{Math.round(item.confidence * 100)}% confidence</span><small>{item.explanation} {item.evidence}</small></li>)}</ul> : <p>No specific concerns identified.</p></>}
           {result.analysis.limitations.length > 0 && <p className="muted">Limitations: {result.analysis.limitations.join(' ')}</p>}

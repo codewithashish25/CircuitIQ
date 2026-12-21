@@ -67,3 +67,10 @@ npm run dev
 The API health endpoint is available at `http://localhost:8000/api/health`; FastAPI docs are at `http://localhost:8000/docs`.
 
 To enable Gemini analysis, copy `backend/.env.example` to `backend/.env` and set `GEMINI_API_KEY`. The backend loads this file automatically when started from the `backend` directory. Optionally copy `frontend/.env.example` to `frontend/.env` to configure `VITE_API_BASE_URL`. Keep the Gemini key private and never put it in frontend code or commit it.
+
+On Windows PowerShell, create the local environment files with:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```

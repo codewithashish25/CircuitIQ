@@ -80,7 +80,7 @@ export default function App() {
           <h3>Visible connections</h3>
           {result.analysis.connections.length ? <ul>{result.analysis.connections.map((item, index) => <li key={`connection-${index}`}><strong>{item.description}</strong><span>{Math.round(item.confidence * 100)}% confidence</span><small>{item.evidence}</small></li>)}</ul> : <p>No connections could be confidently identified.</p>}
           <h3>Possible review points</h3>
-          {result.analysis.concerns.length ? <ul>{result.analysis.concerns.map((item, index) => <li key={`${item.title}-${index}`}><strong>{item.title}</strong><span>{Math.round(item.confidence * 100)}% confidence</span><small>{item.explanation} {item.evidence}</small></li>)}</ul> : <p>No specific concerns identified.</p></>}
+          {result.analysis.concerns.length ? <ul>{result.analysis.concerns.map((item, index) => <li key={`${item.title}-${index}`}><strong>{item.title}</strong><span>{Math.round(item.confidence * 100)}% confidence</span><small>{item.explanation} {item.evidence}</small></li>)}</ul> : <p>No specific concerns identified.</p>}</>}
           {result.analysis.limitations.length > 0 && <p className="muted">Limitations: {result.analysis.limitations.join(' ')}</p>}
         </section>}
         <div className="footnote">AI analysis can make mistakes. Always verify circuit decisions before building.</div>

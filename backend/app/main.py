@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from google import genai
 from google.genai import types
+from starlette.concurrency import run_in_threadpool
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
@@ -19,6 +20,25 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def generate_circuit_analysis(image_data: bytes, mime_type: str) -> CircuitAnalysis:
+    client = genai.Client(api_key=settings.gemini_api_key)
+    response = client.models.generate_content(
+        model=settings.gemini_model,
+        contents=[
+            types.Part.from_bytes(data=image_data, mime_type=mime_type),
+            "Analyze this circuit diagram. Only state what is visible or strongly supported. "
+            "Do not invent unreadable component values or connections. Describe visible wire "
+            "connections in plain language and cite their visual evidence. Treat concerns as possible "
+            "review points, not definitive safety judgments. Include brief visual evidence and "
+            "confidence from 0 to 1 for each component and concern. If this is not a circuit, say so.",
+        ],
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=CircuitAnalysis),
+    )
+    if response.parsed is None:
+        raise ValueError("Gemini returned no structured analysis")
+    return response.parsed
 
 
 class Component(BaseModel):
@@ -93,24 +113,9 @@ async def analyze(file: UploadFile = File(...)) -> dict[str, object]:
     if not settings.gemini_api_key:
         raise HTTPException(status_code=503, detail="Gemini is not configured. Set GEMINI_API_KEY on the server.")
     try:
-        client = genai.Client(api_key=settings.gemini_api_key)
-        response = client.models.generate_content(
-            model=settings.gemini_model,
-            contents=[
-                types.Part.from_bytes(data=contents, mime_type=f"image/{image_format.lower()}"),
-                "Analyze this circuit diagram. Only state what is visible or strongly supported. "
-                "Do not invent unreadable component values or connections. Describe visible wire "
-                "connections in plain language and cite their visual evidence. Treat concerns as possible "
-                "review points, not definitive safety judgments. Include brief visual evidence and "
-                "confidence from 0 to 1 for each component and concern. If this is not a circuit, say so.",
-            ],
-            config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=CircuitAnalysis),
-        )
-        analysis = response.parsed
-        if analysis is None:
-            raise ValueError("Gemini returned no structured analysis")
+        analysis = await run_in_threadpool(generate_circuit_analysis, contents, f"image/{image_format.lower()}")
     except Exception as exc:
-        raise HTTPException(status_code=502, detail="Circuit analysis failed. Please try again.") from exc
+        raise HTTPException(status_code=502, detail="Gemini could not analyze this image right now. Try a clearer image or try again shortly.") from exc
     return {"filename": file.filename or "circuit-image", "format": image_format,
             "width": width, "height": height, "analysis": analysis.model_dump()}
 

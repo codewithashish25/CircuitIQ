@@ -1,5 +1,5 @@
 import { ChangeEvent, DragEvent, useState } from 'react';
-import { Activity, CheckCircle2, Cpu, LoaderCircle, ScanLine, Sparkles, Upload } from 'lucide-react';
+import { Activity, CheckCircle2, Cpu, Download, LoaderCircle, ScanLine, Sparkles, Upload } from 'lucide-react';
 
 type UploadResult = { filename: string; format: string; width: number; height: number; analysis: { is_circuit_diagram: boolean; summary: string; explanation: string; components: { name: string; value?: string; confidence: number; evidence: string }[]; connections: { description: string; confidence: number; evidence: string }[]; concerns: { title: string; explanation: string; confidence: number; evidence: string }[]; limitations: string[] } };
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
@@ -42,6 +42,17 @@ export default function App() {
     void uploadFile(event.dataTransfer.files[0]);
   }
 
+  function downloadReport() {
+    if (!result) return;
+    const report = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(report);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${result.filename.replace(/\.[^.]+$/, '')}-circuitiq-report.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -62,7 +73,7 @@ export default function App() {
           <div className="supported"><Cpu size={15} /> PNG, JPEG, or WebP · Up to 10 MB · Drop an image here</div>
         </div>
         {result && <section className="results" aria-live="polite">
-          <h2>{result.analysis.is_circuit_diagram ? result.analysis.summary : 'This may not be a circuit diagram'}</h2>
+          <div className="result-heading"><h2>{result.analysis.is_circuit_diagram ? result.analysis.summary : 'This may not be a circuit diagram'}</h2><button className="download-button" onClick={downloadReport}><Download size={15} /> Save report</button></div>
           <p>{result.analysis.explanation}</p>
           {result.analysis.is_circuit_diagram && <><h3>Components</h3>
           {result.analysis.components.length ? <ul>{result.analysis.components.map((item, index) => <li key={`${item.name}-${index}`}><strong>{item.name}{item.value ? ` · ${item.value}` : ''}</strong><span>{Math.round(item.confidence * 100)}% confidence</span><small>{item.evidence}</small></li>)}</ul> : <p>No components could be confidently identified.</p>}

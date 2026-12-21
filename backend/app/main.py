@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from io import BytesIO
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from google import genai
 from google.genai import types
 from starlette.concurrency import run_in_threadpool
+
+logger = logging.getLogger("circuitiq.api")
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
@@ -117,6 +120,7 @@ async def analyze(file: UploadFile = File(...)) -> dict[str, object]:
     try:
         analysis = await run_in_threadpool(generate_circuit_analysis, contents, f"image/{image_format.lower()}")
     except Exception as exc:
+        logger.exception("Gemini circuit analysis failed")
         raise HTTPException(status_code=502, detail="Gemini could not analyze this image right now. Try a clearer image or try again shortly.") from exc
     return {"filename": file.filename or "circuit-image", "format": image_format,
             "width": width, "height": height, "analysis": analysis.model_dump()}

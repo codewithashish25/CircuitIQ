@@ -34,7 +34,7 @@ def generate_circuit_analysis(image_data: bytes, mime_type: str) -> CircuitAnaly
             "Do not invent unreadable component values or connections. Describe visible wire "
             "connections in plain language and cite their visual evidence. Treat concerns as possible "
             "review points, not definitive safety judgments. Include brief visual evidence and "
-            "confidence from 0 to 1 for each component and concern. If this is not a circuit, say so.",
+            "confidence from 0 to 1 for each component, connection, and concern. If this is not a circuit, say so.",
         ],
         config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=CircuitAnalysis),
     )

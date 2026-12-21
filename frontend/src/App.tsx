@@ -1,4 +1,4 @@
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, DragEvent, useState } from 'react';
 import { Activity, CheckCircle2, Cpu, LoaderCircle, ScanLine, Sparkles, Upload } from 'lucide-react';
 
 type UploadResult = { filename: string; format: string; width: number; height: number; analysis: { is_circuit_diagram: boolean; summary: string; explanation: string; components: { name: string; value?: string; confidence: number; evidence: string }[]; connections: { description: string; confidence: number; evidence: string }[]; concerns: { title: string; explanation: string; confidence: number; evidence: string }[]; limitations: string[] } };
@@ -10,12 +10,14 @@ export default function App() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  async function uploadFile(file?: File) {
     if (!file) return;
     setResult(undefined);
     setError('');
-    setPreview(URL.createObjectURL(file));
+    setPreview((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return URL.createObjectURL(file);
+    });
     if (file.size > 10 * 1024 * 1024) { setError('Images must be 10 MB or smaller.'); return; }
     setBusy(true);
     const body = new FormData();
@@ -30,6 +32,16 @@ export default function App() {
     } finally { setBusy(false); }
   }
 
+  function handleFile(event: ChangeEvent<HTMLInputElement>) {
+    void uploadFile(event.target.files?.[0]);
+    event.target.value = '';
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    void uploadFile(event.dataTransfer.files[0]);
+  }
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -40,14 +52,14 @@ export default function App() {
         <div className="eyebrow"><Sparkles size={15} /> A clearer view of your circuit</div>
         <h1>Make sense of<br /><span>every connection.</span></h1>
         <p className="intro">Upload a circuit diagram to identify its components, understand how it works, and spot areas that may need a closer look.</p>
-        <div className="upload-card">
+        <div className="upload-card" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
           {preview ? <img className="preview" src={preview} alt="Selected circuit diagram" /> : <div className="upload-icon"><ScanLine size={25} /></div>}
           <h2>{result ? 'Diagram received' : 'Start with a circuit diagram'}</h2>
           <p>{result ? `${result.filename} · ${result.format} · ${result.width} × ${result.height} px` : 'Choose a clear image of your circuit to get started.'}</p>
           <label className="upload-button">{busy ? <LoaderCircle className="spin" size={17} /> : result ? <CheckCircle2 size={17} /> : <Upload size={17} />}{busy ? 'Uploading…' : result ? 'Choose another image' : 'Choose an image'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile} disabled={busy} /></label>
           {error && <p className="error" role="alert">{error}</p>}
           {result && <p className="success">{result.analysis.is_circuit_diagram ? 'Analysis complete.' : 'Image reviewed.'}</p>}
-          <div className="supported"><Cpu size={15} /> PNG, JPEG, or WebP · Up to 10 MB</div>
+          <div className="supported"><Cpu size={15} /> PNG, JPEG, or WebP · Up to 10 MB · Drop an image here</div>
         </div>
         {result && <section className="results" aria-live="polite">
           <h2>{result.analysis.is_circuit_diagram ? result.analysis.summary : 'This may not be a circuit diagram'}</h2>

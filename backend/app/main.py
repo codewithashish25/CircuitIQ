@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from io import BytesIO
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware

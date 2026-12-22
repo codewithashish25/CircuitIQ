@@ -46,6 +46,10 @@ Exact framework and model package versions will be selected when implementation 
 
 ## Run locally
 
+On Windows, run `setup.bat` once to install dependencies, add your Gemini key to `backend/.env`, then run `start-circuitiq.bat` to open the API and web app in separate windows.
+
+You can also start each service separately with `start-backend.bat` and `start-frontend.bat`.
+
 Start the API from the repository root:
 
 ```powershell
